@@ -1,6 +1,6 @@
 [project]
 name = "ml-service"
-version = "0.1.0"
+version = "0.2.0"
 description = "Inference service of the ShopLab Helpdesk intent classifier (LAB-120)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
