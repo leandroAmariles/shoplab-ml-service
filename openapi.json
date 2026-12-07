@@ -1,0 +1,471 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ShopLab Helpdesk ML Service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/intent": {
+      "post": {
+        "summary": "Classify Intent",
+        "operationId": "classify_intent_v1_intent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reload": {
+      "post": {
+        "summary": "Reload Model",
+        "operationId": "reload_model_admin_reload_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReloadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Live",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SLHD_ML_00001",
+              "SLHD_ML_00002",
+              "SLHD_ML_00003",
+              "SLHD_ML_00004",
+              "SLHD_ML_00005",
+              "SLHD_ML_00006",
+              "SLHD_ML_00007"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "description": "ApiErrorResponse of shoplab-contracts."
+      },
+      "IntentRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageDto"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "IntentRequest"
+      },
+      "IntentResponse": {
+        "properties": {
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/IntentResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelVersion",
+          "results"
+        ],
+        "title": "IntentResponse",
+        "examples": [
+          {
+            "modelVersion": "3",
+            "results": [
+              {
+                "intent": "pedido",
+                "probabilities": {
+                  "charla": 0.01,
+                  "escalado": 0.03,
+                  "pedido": 0.9,
+                  "politica": 0.04,
+                  "producto": 0.02
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "IntentResult": {
+        "properties": {
+          "intent": {
+            "type": "string",
+            "enum": [
+              "politica",
+              "producto",
+              "pedido",
+              "escalado",
+              "charla"
+            ],
+            "title": "Intent"
+          },
+          "probabilities": {
+            "$ref": "#/components/schemas/Probabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent",
+          "probabilities"
+        ],
+        "title": "IntentResult"
+      },
+      "LiveResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "UP",
+            "title": "Status",
+            "default": "UP"
+          }
+        },
+        "type": "object",
+        "title": "LiveResponse"
+      },
+      "MessageDto": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Text"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "es",
+                  "pt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "MessageDto"
+      },
+      "Probabilities": {
+        "properties": {
+          "politica": {
+            "type": "number",
+            "title": "Politica"
+          },
+          "producto": {
+            "type": "number",
+            "title": "Producto"
+          },
+          "pedido": {
+            "type": "number",
+            "title": "Pedido"
+          },
+          "escalado": {
+            "type": "number",
+            "title": "Escalado"
+          },
+          "charla": {
+            "type": "number",
+            "title": "Charla"
+          }
+        },
+        "type": "object",
+        "required": [
+          "politica",
+          "producto",
+          "pedido",
+          "escalado",
+          "charla"
+        ],
+        "title": "Probabilities"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ],
+            "title": "Status"
+          },
+          "modelVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelversion"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnavailableReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReadyResponse"
+      },
+      "ReloadResponse": {
+        "properties": {
+          "previousVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousversion"
+          },
+          "currentVersion": {
+            "type": "string",
+            "title": "Currentversion"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previousVersion",
+          "currentVersion",
+          "changed"
+        ],
+        "title": "ReloadResponse"
+      },
+      "UnavailableReason": {
+        "type": "string",
+        "enum": [
+          "LOADING",
+          "REGISTRY_UNAVAILABLE",
+          "NO_CHAMPION",
+          "INCOMPATIBLE_MODEL"
+        ],
+        "title": "UnavailableReason",
+        "description": "Why there is no model to serve, or why a version could not be activated."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "ML_SERVICE_ADMIN_TOKEN",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

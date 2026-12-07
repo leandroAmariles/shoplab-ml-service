@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Pinned to the versions the model is registered with: they move together with ml/ of shoplab-helpdesk.
+      - dependency-name: "mlflow-skinny"
+      - dependency-name: "scikit-learn"
+      - dependency-name: "numpy"
+      - dependency-name: "pandas"
+      - dependency-name: "joblib"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
